@@ -667,6 +667,67 @@
         "read_as": "int",
         "code_default": 10,
         "expected_value": 10
+      },
+      {
+        "name": "analytics_enabled_eq_true_matches_true",
+        "flag": {
+          "key": "grocery_v2",
+          "enabled": true,
+          "rules": [ { "conditions": [ { "attribute": "analytics_enabled", "op": "eq", "value": true } ], "value": true } ]
+        },
+        "context": { "stable_id": "user-123", "analytics_enabled": true },
+        "read_as": "bool",
+        "code_default": false,
+        "expected_value": true
+      },
+      {
+        "name": "analytics_enabled_eq_true_does_not_match_false",
+        "flag": {
+          "key": "grocery_v2",
+          "enabled": true,
+          "rules": [ { "conditions": [ { "attribute": "analytics_enabled", "op": "eq", "value": true } ], "value": true } ]
+        },
+        "context": { "stable_id": "user-123", "analytics_enabled": false },
+        "read_as": "bool",
+        "code_default": false,
+        "expected_value": false
+      },
+      {
+        "name": "analytics_enabled_eq_true_does_not_match_absent",
+        "flag": {
+          "key": "grocery_v2",
+          "enabled": true,
+          "rules": [ { "conditions": [ { "attribute": "analytics_enabled", "op": "eq", "value": true } ], "value": true } ]
+        },
+        "context": { "stable_id": "user-123" },
+        "read_as": "bool",
+        "code_default": false,
+        "expected_value": false
+      },
+      {
+        "name": "analytics_enabled_neq_true_does_not_match_absent",
+        "flag": {
+          "key": "grocery_v2",
+          "enabled": true,
+          "rules": [ { "conditions": [ { "attribute": "analytics_enabled", "op": "neq", "value": true } ], "value": true } ]
+        },
+        "context": { "stable_id": "user-123" },
+        "read_as": "bool",
+        "code_default": false,
+        "expected_value": false,
+        "note": "an absent analytics_enabled matches no condition, neq included"
+      },
+      {
+        "name": "analytics_enabled_neq_true_matches_false",
+        "flag": {
+          "key": "grocery_v2",
+          "enabled": true,
+          "rules": [ { "conditions": [ { "attribute": "analytics_enabled", "op": "neq", "value": true } ], "value": true } ]
+        },
+        "context": { "stable_id": "user-123", "analytics_enabled": false },
+        "read_as": "bool",
+        "code_default": false,
+        "expected_value": true
       }
     ]
   },

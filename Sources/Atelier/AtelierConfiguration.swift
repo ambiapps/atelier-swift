@@ -107,6 +107,10 @@ public struct FlagContext: Sendable {
     public var platform: String
     public var osVersion: String
     public var locale: String
+    /// Whether the app's product analytics is running on this device.
+    /// Sent as the `analytics_enabled` attribute; nil leaves the
+    /// attribute out, so no condition on it matches.
+    public var analyticsEnabled: Bool?
 
     public init(
         userId: String? = nil,
@@ -115,7 +119,8 @@ public struct FlagContext: Sendable {
         appVersion: String,
         platform: String,
         osVersion: String,
-        locale: String
+        locale: String,
+        analyticsEnabled: Bool? = nil
     ) {
         self.userId = userId
         self.email = email
@@ -124,5 +129,6 @@ public struct FlagContext: Sendable {
         self.platform = platform
         self.osVersion = osVersion
         self.locale = locale
+        self.analyticsEnabled = analyticsEnabled
     }
 }
