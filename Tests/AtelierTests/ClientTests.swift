@@ -839,6 +839,52 @@ final class ClientTests: XCTestCase {
         task.cancel()
     }
 
+    func testAnalyticsEnabledNilLeavesTheAttributeOut() {
+        let context = FlagContext(
+            build: 9000, appVersion: "5.2.0", platform: "iOS",
+            osVersion: "26.0", locale: "sv-SE")
+        XCTAssertNil(context.analyticsEnabled)
+        let attributes = AtelierClient.attributes(
+            for: context, userId: nil, stableID: "anon-device-7f3d2b1c")
+        XCTAssertFalse(attributes.keys.contains("analytics_enabled"))
+    }
+
+    func testAnalyticsEnabledIsSentAsBool() {
+        for value in [true, false] {
+            let attributes = AtelierClient.attributes(
+                for: FlagContext(
+                    build: 9000, appVersion: "5.2.0", platform: "iOS",
+                    osVersion: "26.0", locale: "sv-SE", analyticsEnabled: value),
+                userId: nil, stableID: "anon-device-7f3d2b1c")
+            XCTAssertEqual(attributes["analytics_enabled"], .bool(value))
+        }
+    }
+
+    func testAnalyticsEnabledRuleFollowsSetContext() async {
+        let rows = """
+            [
+              {"key": "measured", "enabled": true,
+               "rules": [{"conditions": [{"attribute": "analytics_enabled", "op": "eq",
+                          "value": true}], "value": true}]}
+            ]
+            """
+        let cache = makeCache()
+        let transport = StubTransport(flagsJSON: rows)
+        let client = makeClient(transport: transport, cache: cache)
+        await waitUntil({ transport.flagsCallCount >= 1 })
+        await client.setContext(
+            FlagContext(
+                build: 9000, appVersion: "5.2.0", platform: "iOS",
+                osVersion: "26.0", locale: "sv-SE", analyticsEnabled: true))
+        await waitUntil({ client.isEnabled("measured", default: false) })
+
+        await client.setContext(
+            FlagContext(
+                build: 9000, appVersion: "5.2.0", platform: "iOS",
+                osVersion: "26.0", locale: "sv-SE"))
+        XCTAssertFalse(client.isEnabled("measured", default: false))
+    }
+
     // MARK: - Observation framework integration
 
     func testObservationTrackedReadFiresOnChange() async throws {

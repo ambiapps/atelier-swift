@@ -197,6 +197,18 @@ public actor AtelierClient {
         let userId = Self.normalize(context.userId)
         let stableID = userId ?? Self.loadOrMintStableID(
             defaults: Self.defaultsStore(for: configuration))
+        let resolved = Self.attributes(for: context, userId: userId, stableID: stableID)
+        shared.write { snapshot in
+            snapshot.context = resolved
+            snapshot.stableID = stableID
+        }
+    }
+
+    /// The evaluation context for `context`. `userId` is already
+    /// normalized; raw email is hashed here and dropped.
+    static func attributes(
+        for context: FlagContext, userId: String?, stableID: String
+    ) -> [String: JSONValue] {
         var attributes: [String: JSONValue] = [
             "stable_id": .string(stableID),
             "is_anonymous": .bool(userId == nil),
@@ -212,11 +224,10 @@ public actor AtelierClient {
         if let email = context.email, !email.isEmpty {
             attributes["email_hash"] = .string(Evaluator.emailHash(email))
         }
-        let resolved = attributes
-        shared.write { snapshot in
-            snapshot.context = resolved
-            snapshot.stableID = stableID
+        if let analyticsEnabled = context.analyticsEnabled {
+            attributes["analytics_enabled"] = .bool(analyticsEnabled)
         }
+        return attributes
     }
 
     // MARK: - Reads (synchronous, non-blocking)

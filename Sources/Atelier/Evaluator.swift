@@ -14,6 +14,7 @@ enum Evaluator {
         "user_id": .string,
         "email_hash": .string,
         "is_anonymous": .bool,
+        "analytics_enabled": .bool,
         "platform": .string,
         "build": .int,
         "app_version": .string,

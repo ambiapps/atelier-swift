@@ -136,8 +136,16 @@ await Flags.client.setContext(
         appVersion: "5.2.0",
         platform: "ios",
         osVersion: osVersion,
-        locale: locale))
+        locale: locale,
+        analyticsEnabled: analytics.isRunning))  // optional
 ```
+
+Rules can target these context attributes: `stable_id`, `user_id`,
+`email_hash`, `is_anonymous`, `analytics_enabled`, `platform`, `build`,
+`app_version`, `os_version` and `locale`. `analytics_enabled` is a
+bool (`eq`/`neq`) saying whether the app's product analytics is running
+on the device; leave `analyticsEnabled` nil and the attribute is absent,
+so no condition on it matches.
 
 ### Push poke (optional)
 
